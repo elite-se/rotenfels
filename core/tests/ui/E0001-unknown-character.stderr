@@ -1,0 +1,5 @@
+error[E0001]: unknown character `!`
+ --> E0001-unknown-character.strl:4:11
+  |
+4 |   emit LED!;
+  |           ^ not part of any Esterel token

@@ -1,0 +1,77 @@
+% Slides 314 to 317: trap compared with abort.
+
+% Emits A only.
+module TRAP:
+output A, B;
+trap T in
+  emit A;
+  exit T;
+  emit B
+end trap
+end module
+
+% Emits A and B: a delayed abort does not stop the first instant.
+module DELAYED_ABORT:
+output A, B;
+signal T in
+  abort
+    emit A;
+    emit T;
+    emit B
+  when T
+end signal
+end module
+
+% Inconsistent: T aborts the statement that emits it.
+module IMMEDIATE_ABORT:
+output A, B;
+signal T in
+  abort
+    emit A;
+    emit T;
+    emit B
+  when immediate T
+end signal
+end module
+
+% Emits A and B: a weak abort lets the instant finish.
+module WEAK_IMMEDIATE_ABORT:
+output A, B;
+signal T in
+  weak abort
+    emit A;
+    emit T;
+    emit B
+  when immediate T
+end signal
+end module
+
+% Emits nothing: the outer trap wins.
+module NESTED_TRAPS:
+output A;
+trap T1 in
+  trap T2 in
+    exit T1
+  ||
+    exit T2
+  end trap;
+  emit A
+end trap
+end module
+
+% Emits A: the outer abort does not take priority.
+module NESTED_ABORTS:
+output A;
+signal T1 in
+  weak abort
+    signal T2 in
+      weak abort
+        emit T1; pause
+      ||
+        emit T2; pause
+      when immediate T2
+    end signal;
+    emit A
+  when immediate T1
+end signal
+end module

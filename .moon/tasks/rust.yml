@@ -1,0 +1,54 @@
+# Tasks that every Rust project inherits. Cargo runs from the project
+# directory, so each command covers that crate only.
+inheritedBy:
+  toolchains:
+    or: ['rust']
+
+fileGroups:
+  sources:
+    - 'src/**/*'
+    - 'Cargo.toml'
+  tests:
+    - 'tests/**/*'
+
+# The workspace manifest and lockfile affect every crate.
+implicitInputs:
+  - '/Cargo.toml'
+  - '/Cargo.lock'
+
+tasks:
+  build:
+    command: 'cargo build'
+    inputs:
+      - '@group(sources)'
+    deps:
+      # Cargo builds upstream crates itself; the dependency exists so that a
+      # change upstream invalidates this crate's cached results. `hash` must be
+      # explicit, because moon ignores dependencies that declare no outputs.
+      - &upstream
+        target: '^:build'
+        cacheStrategy: 'hash'
+
+  test:
+    command: 'cargo test'
+    inputs:
+      - '@group(sources)'
+      - '@group(tests)'
+    deps:
+      - *upstream
+
+  lint:
+    # With every feature: code behind a feature, such as core's reports, is
+    # linted in its own crate too.
+    command: 'cargo clippy --all-targets --all-features -- -D warnings'
+    inputs:
+      - '@group(sources)'
+      - '@group(tests)'
+    deps:
+      - *upstream
+
+  format:
+    command: 'cargo fmt --check'
+    inputs:
+      - '@group(sources)'
+      - '@group(tests)'

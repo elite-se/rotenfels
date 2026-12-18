@@ -1,0 +1,32 @@
+language: 'rust'
+layer: 'library'
+
+project:
+  title: 'Parser'
+  description: 'ANTLR grammar, generated parser, AST and syntax diagnostics.'
+
+tasks:
+  # Generates src/generated from grammar/. Not checked in: every Rust task of
+  # this project runs it first, and moon's cache restores the output unless a
+  # grammar has changed. Needs Java, which mise installs.
+  generate:
+    command: 'bash scripts/generate.sh'
+    inputs:
+      - 'grammar/**/*'
+      - 'scripts/generate.sh'
+    outputs:
+      - 'src/generated'
+
+  # The inherited Rust tasks, each after the generated code exists.
+  build:
+    deps:
+      - 'generate'
+  test:
+    deps:
+      - 'generate'
+  lint:
+    deps:
+      - 'generate'
+  format:
+    deps:
+      - 'generate'

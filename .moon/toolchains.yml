@@ -1,0 +1,9 @@
+# No versions here: mise.toml pins every tool, and moon uses what is on PATH.
+rust: {}
+
+javascript:
+  packageManager: 'pnpm'
+
+node: {}
+
+pnpm: {}

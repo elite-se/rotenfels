@@ -1,0 +1,7 @@
+module BOTH:
+input A, B;
+output O;
+
+await A and B;
+emit O
+end module

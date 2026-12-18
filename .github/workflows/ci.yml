@@ -1,0 +1,113 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  ci:
+    name: CI
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # moon compares against the base branch to find what a change affects.
+          fetch-depth: 0
+      # Installs every tool pinned in mise.toml: Rust with the wasm target,
+      # Node, pnpm, moon, Java, Z3 and wasm-bindgen.
+      - uses: jdx/mise-action@v5
+      - uses: Swatinem/rust-cache@v2
+      - run: pnpm install --frozen-lockfile
+      - run: moon ci
+      # On main only: the web app's bundle for GitHub Pages, also when
+      # `moon ci` found it unaffected (moon's cache makes this free when it was
+      # just built).
+      - if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: moon run web:build
+      - if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: web/dist
+
+  # The parser generated from the grammar, once, for the builds below: the
+  # ANTLR tool needs Java, which they then need not install.
+  parser:
+    name: Generate the parser
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      # The Java of mise.toml.
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+      - run: bash parser/scripts/generate.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: parser-generated
+          path: parser/src/generated
+          if-no-files-found: error
+
+  # The CLI for each operating system and processor. Each build keeps its
+  # `rotenfels` as an artifact, `rotenfels-<os>-<arch>`.
+  cli:
+    name: CLI ${{ matrix.os }}-${{ matrix.arch }}
+    needs: parser
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: linux, arch: amd64, runner: ubuntu-latest, target: x86_64-unknown-linux-gnu }
+          - { os: linux, arch: arm64, runner: ubuntu-24.04-arm, target: aarch64-unknown-linux-gnu }
+          - { os: windows, arch: amd64, runner: windows-latest, target: x86_64-pc-windows-msvc }
+          - { os: windows, arch: arm64, runner: windows-11-arm, target: aarch64-pc-windows-msvc }
+          # Built on Apple silicon; amd64 is cross-compiled, which the macOS SDK
+          # supports.
+          - { os: darwin, arch: amd64, runner: macos-latest, target: x86_64-apple-darwin }
+          - { os: darwin, arch: arm64, runner: macos-latest, target: aarch64-apple-darwin }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v4
+        with:
+          name: parser-generated
+          path: parser/src/generated
+      # The Rust version pinned in mise.toml.
+      - id: rust
+        shell: bash
+        run: echo "version=$(sed -n 's/^rust = { version = "\([^"]*\)".*/\1/p' mise.toml)" >> "$GITHUB_OUTPUT"
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: ${{ steps.rust.outputs.version }}
+          targets: ${{ matrix.target }}
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: ${{ matrix.target }}
+      - run: cargo build --release --locked -p rotenfels-cli --target ${{ matrix.target }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rotenfels-${{ matrix.os }}-${{ matrix.arch }}
+          path: |
+            target/${{ matrix.target }}/release/rotenfels
+            target/${{ matrix.target }}/release/rotenfels.exe
+          if-no-files-found: error
+
+  # Publishes the bundle at https://elite-se.github.io/rotenfels/.
+  pages:
+    name: GitHub Pages
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: ci
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

@@ -1,0 +1,9 @@
+language: 'rust'
+layer: 'library'
+
+project:
+  title: 'Codegen'
+  description: 'C and LLVM IR from the circuits of core.'
+
+dependsOn:
+  - 'core'

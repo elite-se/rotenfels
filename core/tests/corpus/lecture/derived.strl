@@ -1,0 +1,75 @@
+% Slides 300 to 309: the other statements, and the expansion of repeat.
+module DERIVED:
+input S, S1, S2, T;
+output O, O1, O2;
+relation S1 => S, S1 # S2;
+
+nothing;
+present
+  case S1 do emit O1
+  case S2 do emit O2
+  else emit O
+end present;
+if 1 < 2 then
+  emit O
+elsif 2 < 3 then
+  emit O1
+else
+  emit O2
+end if;
+suspend
+  await 3 S
+when T;
+await
+  case S1 do emit O1
+  case S2 do emit O2
+end await;
+abort
+  halt
+when
+  case immediate S1 do emit O1
+  case S2 do emit O2
+end abort;
+repeat 3 times
+  pause
+end repeat;
+every immediate S do
+  emit O
+end every
+end module
+
+% Slide 307: what `repeat n times p` stands for.
+module REPEAT:
+constant n : integer;
+var i, j : integer in
+  i := 0; j := n;
+  signal stop in
+    weak abort
+      loop
+        pause;
+        i := i + 1;
+        if i = j then emit stop end
+      end loop
+    when stop
+  end signal
+end var
+end module
+
+% Slides 324 to 326: the host language.
+module HOST:
+type Position;
+constant ORIGIN : Position, LIMIT = 100 : integer;
+function distance(Position, Position) : integer;
+procedure move(Position)(integer);
+input TICK;
+output Far : integer;
+
+var p := ORIGIN : Position in
+  every TICK do
+    call move(p)(1);
+    if distance(p, ORIGIN) > LIMIT then
+      emit Far(distance(p, ORIGIN))
+    end
+  end
+end
+end module

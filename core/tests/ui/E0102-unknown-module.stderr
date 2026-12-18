@@ -1,0 +1,19 @@
+error[E0102]: no module named `Conditioner`
+  --> E0102-unknown-module.strl:12:7
+   |
+12 |   run Conditioner [signal ENTER / A, ADD / Y]
+   |       ^^^^^^^^^^^ not declared in any file of the program
+   |
+help: module names are case-sensitive; did you mean `CONDITIONER`?
+   |
+12 -   run Conditioner [signal ENTER / A, ADD / Y]
+12 +   run CONDITIONER [signal ENTER / A, ADD / Y]
+   |
+
+error[E0102]: no module named `COUNTER`
+  --> E0102-unknown-module.strl:14:7
+   |
+14 |   run COUNTER
+   |       ^^^^^^^ not declared in any file of the program
+   |
+   = help: declare the module, or give the file that declares it with this one

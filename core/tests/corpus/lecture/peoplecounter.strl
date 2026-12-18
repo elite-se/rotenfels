@@ -1,0 +1,14 @@
+% Slide 298: the two conditioners and the counter, wired together. Needs
+% conditioner.strl and counter.strl.
+module PEOPLECOUNTER:
+input ENTER, LEAVE;
+output EMPTY, FULL;
+
+signal ADD, SUB in
+  run CONDITIONER [signal ENTER / A, ADD / Y]
+||
+  run CONDITIONER [signal LEAVE / A, SUB / Y]
+||
+  run COUNTER
+end
+end module

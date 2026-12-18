@@ -1,0 +1,9 @@
+[package]
+name = "rotenfels-codegen"
+description = "C and LLVM IR from Esterel circuits"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+rotenfels-core.workspace = true

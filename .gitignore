@@ -1,0 +1,16 @@
+# Rust
+/target/
+
+# JavaScript
+node_modules/
+
+# moon
+/.moon/cache/
+/.moon/docker/
+
+# The ANTLR tool jar that parser/scripts/generate.sh downloads
+/parser/.antlr/
+# Generated from the grammar by `moon run parser:generate`
+/parser/src/generated/
+
+.DS_Store

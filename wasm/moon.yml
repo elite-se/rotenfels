@@ -1,0 +1,72 @@
+language: 'rust'
+layer: 'library'
+
+project:
+  title: 'WASM'
+  description: 'WebAssembly bindings over core, and their TypeScript wrapper.'
+
+dependsOn:
+  - 'core'
+
+fileGroups:
+  typescript:
+    - 'ts/**/*'
+    - 'package.json'
+    - 'tsconfig.json'
+
+tasks:
+  # Builds the module for browsers and generates its JavaScript glue in pkg/.
+  build-wasm:
+    script: 'cargo build --target wasm32-unknown-unknown --release && wasm-bindgen --target web --out-dir pkg ../target/wasm32-unknown-unknown/release/rotenfels_wasm.wasm'
+    inputs:
+      - '@group(sources)'
+    outputs:
+      - 'pkg'
+    deps:
+      - target: '^:build'
+        cacheStrategy: 'hash'
+
+  # Writes the TypeScript declarations of the Rust types that cross into
+  # JavaScript. Not checked in: everything that reads them runs after this.
+  types:
+    command: 'cargo run --features typescript --bin typescript -- ts/generated.ts'
+    inputs:
+      - '@group(sources)'
+      - '/core/src/report.rs'
+    outputs:
+      - 'ts/generated.ts'
+    deps:
+      - target: '^:build'
+        cacheStrategy: 'hash'
+
+  # Runs the TypeScript wrapper under Node.js: the code path of the browser.
+  test-js:
+    command: 'vitest run'
+    inputs:
+      - '@group(typescript)'
+    deps:
+      - 'build-wasm'
+      - 'types'
+
+  typecheck:
+    command: 'tsc --noEmit'
+    inputs:
+      - '@group(typescript)'
+    deps:
+      - 'build-wasm'
+      - 'types'
+
+  # Lints and checks the formatting of the TypeScript; `lint` and `format`
+  # are the Rust tasks. Both tools skip what .gitignore lists: the generated
+  # declarations and pkg/.
+  lint-js:
+    command: 'oxlint --deny-warnings'
+    inputs:
+      - '@group(typescript)'
+      - '.oxlintrc.json'
+
+  format-js:
+    command: 'oxfmt --check'
+    inputs:
+      - '@group(typescript)'
+      - '.oxfmtrc.json'

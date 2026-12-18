@@ -1,0 +1,84 @@
+:root {
+  color-scheme: light dark;
+  --background: #fbfaf8;
+  --foreground: #1d1b19;
+  --muted: #6b645c;
+  --border: #ddd6cc;
+  --panel: #ffffff;
+  --error: #b42318;
+  --warning: #9a6700;
+  --ok: #2f6f3e;
+  font-family: system-ui, sans-serif;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #171513;
+    --foreground: #ece7e1;
+    --muted: #a39b91;
+    --border: #3a3530;
+    --panel: #201d1a;
+    --error: #f97066;
+    --warning: #f5b83d;
+    --ok: #73c58a;
+  }
+}
+
+body {
+  margin: 0;
+  background: var(--background);
+  color: var(--foreground);
+}
+
+main {
+  max-width: 72rem;
+  margin: 0 auto;
+  padding: 1.5rem 1rem;
+}
+
+header p {
+  color: var(--muted);
+  margin-top: -0.5rem;
+}
+
+.workspace {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr));
+  gap: 1rem;
+}
+
+textarea,
+pre {
+  font-family: ui-monospace, monospace;
+  font-size: 0.875rem;
+}
+
+textarea {
+  min-height: 28rem;
+  padding: 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+  background: var(--panel);
+  color: inherit;
+  resize: vertical;
+}
+
+pre {
+  margin: 0 0 0.75rem;
+  padding: 0.75rem;
+  border-left: 3px solid currentColor;
+  background: var(--panel);
+  overflow-x: auto;
+}
+
+pre.error {
+  border-left-color: var(--error);
+}
+
+pre.warning {
+  border-left-color: var(--warning);
+}
+
+.ok {
+  color: var(--ok);
+}

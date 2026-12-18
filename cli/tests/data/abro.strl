@@ -1,0 +1,10 @@
+% Slide 272: O as soon as both A and B have occurred; R restarts.
+module ABRO:
+input A, B, R;
+output O;
+
+loop
+  [await A || await B];
+  emit O
+each R
+end module

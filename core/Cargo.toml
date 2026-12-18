@@ -1,0 +1,18 @@
+[package]
+name = "rotenfels-core"
+description = "Esterel frontend: modules, types, kernel expansion, constructive semantics, circuits"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+rotenfels-parser.workspace = true
+serde = { workspace = true, optional = true }
+ts-rs = { workspace = true, optional = true }
+
+[features]
+# Plain-data reports of diagnostics, for JSON output. The library itself
+# returns Rust types and needs no serialization.
+report = ["dep:serde"]
+# TypeScript declarations of the reports.
+typescript = ["report", "dep:ts-rs"]

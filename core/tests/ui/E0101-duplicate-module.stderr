@@ -1,0 +1,10 @@
+error[E0101]: the module `BLINK` is declared twice
+ --> E0101-duplicate-module.strl:6:8
+  |
+1 | module BLINK:
+  |        ----- first declared here
+...
+6 | module BLINK:
+  |        ^^^^^ declared again here
+  |
+  = help: rename one of them; `run` finds a module by its name

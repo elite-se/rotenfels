@@ -1,0 +1,14 @@
+% Slide 292: a toggle, written with sustain and abort.
+module TwoStates:
+input Pressed;
+output StateOff, StateOn;
+
+loop
+  abort
+    sustain StateOff
+  when Pressed;
+  abort
+    sustain StateOn
+  when Pressed
+end loop
+end module

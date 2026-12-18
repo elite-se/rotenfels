@@ -1,0 +1,16 @@
+module CONDITIONER:
+input A;
+output Y;
+loop await A; emit Y; await [not A] end
+end module
+
+module PEOPLECOUNTER:
+input ENTER, LEAVE;
+output EMPTY, FULL;
+
+signal ADD, SUB in
+  run Conditioner [signal ENTER / A, ADD / Y]
+||
+  run COUNTER
+end
+end module

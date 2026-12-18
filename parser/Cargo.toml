@@ -1,0 +1,10 @@
+[package]
+name = "rotenfels-parser"
+description = "Esterel grammar, parser, AST and syntax diagnostics"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+annotate-snippets.workspace = true
+antlr4rust.workspace = true

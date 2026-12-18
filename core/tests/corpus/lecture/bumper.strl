@@ -1,0 +1,35 @@
+% Slides 319 to 322: a motor and a bumper, three ways.
+module ONE_PURE_SIGNAL:
+input BUMPER;
+output MOTOR;
+abort
+  sustain MOTOR
+when BUMPER
+end module
+
+module TWO_PURE_SIGNALS:
+input BUMPER;
+output MOTOR_ON, MOTOR_OFF;
+trap INTERNAL_ERROR in
+  [
+    present BUMPER else
+      emit MOTOR_ON;
+      await BUMPER
+    end present;
+    emit MOTOR_OFF
+  ||
+    await immediate [MOTOR_ON and MOTOR_OFF];
+    exit INTERNAL_ERROR
+  ]
+end trap
+end module
+
+% The lecture writes `output MOTOR combine BOOLEAN with and`; v5 needs the
+% colon and spells the type `boolean`.
+module ONE_VALUED_SIGNAL:
+input BUMPER;
+output MOTOR : combine boolean with and;
+emit MOTOR(true);
+await immediate BUMPER;
+emit MOTOR(false)
+end module

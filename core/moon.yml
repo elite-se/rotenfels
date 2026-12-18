@@ -1,0 +1,9 @@
+language: 'rust'
+layer: 'library'
+
+project:
+  title: 'Core'
+  description: 'The frontend: modules, types, kernel expansion, term semantics and circuits.'
+
+dependsOn:
+  - 'parser'

@@ -1,0 +1,5 @@
+error[E0002]: expected one of `,`, `;`, `*`, found the end of the file
+ --> E0002-kernel-syntax.kernel:1:8
+  |
+1 | S ? !O
+  |       ^ unexpected here

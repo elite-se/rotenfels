@@ -1,0 +1,10 @@
+% Slide 280: one more input, one more line. The Mealy machine doubles.
+module ABCRO:
+input A, B, C, R;
+output O;
+
+loop
+  [await A || await B || await C];
+  emit O
+each R
+end module

@@ -1,0 +1,17 @@
+error[E0402]: the exit `3` has no trap to leave
+ --> E0402-exit-without-trap.kernel:2:14
+  |
+2 | {0 | 1 | 2 | 3} | 2
+  |              ^ leaves 2 traps, but only 1 trap surrounds it
+  |
+  = note: an exit `k ≥ 2` leaves `k − 1` traps: `2` the innermost, `3` the one around it too, …
+  = help: put the term in a trap, `{…}`, or exit fewer traps
+
+error[E0402]: the exit `2` has no trap to leave
+ --> E0402-exit-without-trap.kernel:2:19
+  |
+2 | {0 | 1 | 2 | 3} | 2
+  |                   ^ leaves 1 trap, but no trap surrounds it
+  |
+  = note: an exit `k ≥ 2` leaves `k − 1` traps: `2` the innermost, `3` the one around it too, …
+  = help: put the term in a trap, `{…}`, or exit fewer traps

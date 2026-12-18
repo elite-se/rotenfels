@@ -1,0 +1,73 @@
+language: 'typescript'
+layer: 'application'
+
+dependsOn:
+  - 'wasm'
+
+project:
+  title: 'Web'
+  description: 'React app: editor and diagnostics, later simulation and proofs, all in the browser.'
+
+fileGroups:
+  sources:
+    - 'src/**/*'
+    - 'index.html'
+    - 'package.json'
+    - 'tsconfig.json'
+    - 'vite.config.ts'
+    # The TypeScript of the wasm package is bundled from source.
+    - '/wasm/ts/**/*'
+  # The files of this project alone: what its linter and formatter check. The
+  # wasm package checks its own.
+  own:
+    - 'src/**/*'
+    - 'index.html'
+    - 'package.json'
+    - 'tsconfig.json'
+    - 'vite.config.ts'
+
+tasks:
+  build:
+    command: 'vite build'
+    deps:
+      - 'wasm:build-wasm'
+      - 'wasm:types'
+    inputs:
+      - '@group(sources)'
+    outputs:
+      - 'dist'
+
+  test:
+    command: 'vitest run'
+    deps:
+      - 'wasm:build-wasm'
+      - 'wasm:types'
+    inputs:
+      - '@group(sources)'
+
+  typecheck:
+    command: 'tsc --noEmit'
+    deps:
+      - 'wasm:build-wasm'
+      - 'wasm:types'
+    inputs:
+      - '@group(sources)'
+
+  lint:
+    command: 'oxlint --deny-warnings'
+    inputs:
+      - '@group(own)'
+      - '.oxlintrc.json'
+
+  format:
+    command: 'oxfmt --check'
+    inputs:
+      - '@group(own)'
+      - '.oxfmtrc.json'
+
+  dev:
+    command: 'vite'
+    deps:
+      - 'wasm:build-wasm'
+      - 'wasm:types'
+    preset: 'server'

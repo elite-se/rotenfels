@@ -1,0 +1,180 @@
+% Slides 331 to 344, 366 to 368, 380, 381 and 390: programs that the
+% constructive semantics accepts or rejects. All are syntactically valid; the
+% checks that tell them apart come in milestones M3 and M4.
+
+% Slide 331: contradictions.
+module CONTRADICTION1:
+output A;
+present A else emit A end
+end module
+
+module CONTRADICTION2:
+output A;
+abort
+  pause;
+  emit A
+when A
+end module
+
+module CONTRADICTION3:
+output A;
+present A then pause end;
+emit A
+end module
+
+module CONTRADICTION4:
+output A, B;
+[
+  abort
+    emit A
+  when immediate B
+]
+||
+[
+  present A then emit B end
+]
+end module
+
+% Slides 333 and 334: rejected by the first compiler, accepted since.
+module POTENTIALS:
+output A, B, C;
+emit A;
+present B then emit C end;
+present A else emit B end
+end module
+
+% Logically correct and constructive.
+module P1:
+input I;
+output O;
+signal S1, S2 in
+  present I then emit S1 end
+||
+  present S1 else emit S2 end
+||
+  present S2 then emit O end
+end signal
+end module
+
+module P2:
+output O;
+signal S in
+  emit S;
+  present O then
+    present S then
+      pause
+    end;
+    emit O
+  end
+end signal
+end module
+
+% Not reactive.
+module P3:
+output O;
+present O else emit O end
+end module
+
+% Not deterministic.
+module P4:
+output O;
+present O then emit O end
+end module
+
+module P5:
+output O1, O2;
+present O1 then emit O2 end
+||
+present O2 then emit O1 end
+end module
+
+% Not reactive.
+module P6:
+output O;
+present O then pause end;
+emit O
+end module
+
+% Logically correct if I is present; otherwise not deterministic.
+module P7:
+input I;
+output O;
+trap T in
+  present I else pause end;
+  emit O
+||
+  present O then exit T end
+end trap;
+emit O
+end module
+
+% Logically correct, but not constructive.
+module P8:
+output O1, O2;
+[
+  present O1 then emit O1 end
+||
+  present O1 then
+    present O2 else emit O2 end
+  end
+]
+end module
+
+module P9:
+output O;
+present O then
+  nothing
+end;
+emit O
+end module
+
+module P10:
+output O;
+signal S in
+  present O then
+    emit S;
+    present S then
+      pause
+    end;
+    emit O
+  end
+end signal
+end module
+
+module P11:
+output O;
+present O then
+  emit O
+else
+  emit O
+end
+end module
+
+module P12:
+output O;
+present O then
+  signal S in
+    emit S
+  ||
+    present S else emit O end
+  end
+end
+end module
+
+% Slides 343 and 344: cycles that an input or a pause breaks.
+module GoodCycle1:
+input I;
+output O1, O2;
+present I then
+  present O1 then emit O2 end
+else
+  present O2 then emit O1 end
+end
+end module
+
+module GoodCycle2:
+output O1, O2;
+present O1 then emit O2 end;
+pause;
+present O2 then emit O1 end
+end module

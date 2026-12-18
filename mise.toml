@@ -1,0 +1,23 @@
+# The one place where tool versions are pinned. `mise install` sets them all up.
+[tools]
+rust = { version = "1.99.1", components = "clippy,rustfmt", targets = "wasm32-unknown-unknown" }
+node = "26.13.1"
+pnpm = "12.11.2"
+"aqua:moonrepo/moon" = "2.6.8"
+# Only parser:generate needs Java; it runs the ANTLR tool.
+java = "temurin-jre-25"
+# Generates the JavaScript glue for the wasm package. Must match the
+# wasm-bindgen crate version in Cargo.lock.
+"github:wasm-bindgen/wasm-bindgen" = "0.2.130"
+
+# The SMT solver that `rotenfels prove` will run (milestone M8). Pinned now,
+# so that the version is the same as in the sister project.
+[tools."github:Z3Prover/z3"]
+version = "5.4.1"
+version_prefix = "z3-"
+strip_components = 1
+bin_path = "bin"
+platforms.macos-arm64.asset_pattern = "z3-*-arm64-osx-*.zip"
+platforms.macos-x64.asset_pattern = "z3-*-x64-osx-*.zip"
+platforms.linux-arm64.asset_pattern = "z3-*-arm64-glibc-*.zip"
+platforms.linux-x64.asset_pattern = "z3-*-x64-glibc-*.zip"

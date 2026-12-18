@@ -1,0 +1,5 @@
+error[E0002]: expected one of `[`, `tick`, a name, found `;`
+ --> E0002-unbracketed-signal-expression.strl:5:14
+  |
+5 | await A and B;
+  |              ^ unexpected here

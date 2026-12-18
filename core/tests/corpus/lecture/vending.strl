@@ -1,0 +1,20 @@
+% Slide 312: gum for 15 cents, from nickels (N) and dimes (D).
+module VENDING:
+input N, D;
+output GUM;
+
+loop
+  var m := 0 : integer in
+    trap WAIT in
+      loop
+        present N then m := m + 5 end;
+        present D then m := m + 10 end;
+        if m >= 15 then exit WAIT end;
+        pause
+      end
+    end;
+    emit GUM;
+    pause
+  end
+end
+end module

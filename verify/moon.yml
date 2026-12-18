@@ -1,0 +1,9 @@
+language: 'rust'
+layer: 'library'
+
+project:
+  title: 'Verify'
+  description: 'Simulator, explanations, state machines and proofs.'
+
+dependsOn:
+  - 'core'

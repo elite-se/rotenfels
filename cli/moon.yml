@@ -1,0 +1,11 @@
+language: 'rust'
+layer: 'application'
+
+project:
+  title: 'CLI'
+  description: 'The `rotenfels` command-line tool.'
+
+dependsOn:
+  - 'core'
+  - 'codegen'
+  - 'verify'

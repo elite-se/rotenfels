@@ -1,0 +1,44 @@
+% Slides 296 and 297: the people in a room, at most 3.
+%
+% COUNTER_NAIVE is the first version: when ADD and SUB come in the same
+% instant, it counts both. COUNTER is the corrected one, which ignores them.
+module COUNTER_NAIVE:
+input ADD, SUB;
+output FULL, EMPTY;
+
+var c := 0 : integer in
+  loop
+    present ADD then
+      if c < 3 then c := c + 1 end
+    end;
+    present SUB then
+      if c > 0 then c := c - 1 end
+    end;
+    if c = 0 then emit EMPTY end;
+    if c = 3 then emit FULL end;
+    pause
+  end
+end
+end module
+
+module COUNTER:
+input ADD, SUB;
+output FULL, EMPTY;
+
+var c := 0 : integer in
+  loop
+    present ADD then
+      present SUB else
+        if c < 3 then c := c + 1 end
+      end
+    else
+      present SUB then
+        if c > 0 then c := c - 1 end
+      end
+    end;
+    if c = 0 then emit EMPTY end;
+    if c = 3 then emit FULL end;
+    pause
+  end
+end
+end module

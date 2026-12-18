@@ -1,0 +1,9 @@
+module PING:
+output P;
+emit P; pause; run PONG
+end module
+
+module PONG:
+output P;
+pause; run PING
+end module

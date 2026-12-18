@@ -1,0 +1,17 @@
+error[E0002]: expected one of `end`, `.`, found `]`
+ --> E0002-missing-semicolon.strl:6:22
+  |
+6 |   [await A || await B]
+  |                      ^ unexpected here
+
+error[E0002]: cannot read `loop[awaitA||awaitB]emit` as Esterel
+ --> E0002-missing-semicolon.strl:7:3
+  |
+7 |   emit O
+  |   ^^^^ the error is here or just before
+
+error[E0002]: expected one of `end`, `.`, `;`, `||`, `do`, found the end of the file
+ --> E0002-missing-semicolon.strl:9:12
+  |
+9 | end module
+  |           ^ unexpected here

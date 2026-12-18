@@ -1,0 +1,11 @@
+% Slide 295: the rising edges of A.
+module CONDITIONER:
+input A;
+output Y;
+
+loop
+  await A;
+  emit Y;
+  await [not A]
+end
+end module

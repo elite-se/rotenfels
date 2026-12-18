@@ -1,0 +1,2 @@
+% Inside `↑`, the exit `2` counts as `3`.
+{(↑2; 2) | 1}

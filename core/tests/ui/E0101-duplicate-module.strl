@@ -1,0 +1,9 @@
+module BLINK:
+output LED;
+loop emit LED; pause; pause end
+end module
+
+module BLINK:
+output LED;
+loop emit LED; pause end
+end module

@@ -1,0 +1,52 @@
+% Slides 282, 290 and 291: count cm between two sec, three ways.
+module SPEED:
+input cm, sec;
+output Speed : integer;
+relation cm # sec;
+
+loop
+  var distance := 0 : integer in
+    abort
+      every cm do
+        distance := distance + 1
+      end every
+    when sec do
+      emit Speed(distance)
+    end abort
+  end var
+end loop
+end module
+
+module SPEED_WEAK:
+input cm, sec;
+output Speed : integer;
+
+loop
+  var distance := 0 : integer in
+    weak abort
+      every cm do
+        distance := distance + 1
+      end every
+    when sec do
+      emit Speed(distance)
+    end abort
+  end var
+end loop
+end module
+
+module SPEED_IMMEDIATE:
+input cm, sec;
+output Speed : integer;
+
+loop
+  var distance := 0 : integer in
+    abort
+      every immediate cm do
+        distance := distance + 1
+      end every
+    when sec do
+      emit Speed(distance)
+    end abort
+  end var
+end loop
+end module

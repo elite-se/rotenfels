@@ -1,0 +1,12 @@
+error[E0103]: the module `PING` runs itself
+ --> E0103-recursive-run.strl:8:12
+  |
+3 | emit P; pause; run PONG
+  |                    ---- `PING` runs `PONG` here
+...
+8 | pause; run PING
+  |            ^^^^ this `run` closes the cycle
+  |
+  = note: the cycle: PING → PONG → PING
+  = note: `run` copies a module's body in place, so a cycle never ends
+  = help: repeat behaviour over time with `loop`, `every` or `repeat`
